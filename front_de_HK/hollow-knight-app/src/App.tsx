@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
+import SearchPanel from './components/SearchPanel'
 
 type Pokemon = {
   id: number
@@ -58,17 +59,14 @@ function App() {
 
   return (
     <main className="pokemon-app">
-      <section className="search-panel">
-        <p className="eyebrow">Pokédex</p>
-        <h1>Buscar Pokémon</h1>
-        <input
-          type="text"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Escribe el nombre o ID del Pokémon"
-          aria-label="Buscar Pokémon"
-        />
-      </section>
+      <SearchPanel
+        eyebrow="Pokédex"
+        titulo="Buscar Pokémon"
+        value={query}
+        onChange={setQuery}
+        placeholder="Escribe el nombre o ID del Pokémon"
+        ariaLabel="Buscar Pokémon"
+      />
 
       {loading && <p className="status">Cargando Pokémon...</p>}
       {error && <p className="status error">{error}</p>}

@@ -12,10 +12,10 @@ public class PokemonLoginController {
 	
   private final PokemonLoginService pokemonLoginService;
   public PokemonLoginController(PokemonLoginService loginService) {
-	this.pokemonLoginService = loginService;
+	  this.pokemonLoginService = loginService;
   }
-  @PostMapping 
-  public class LoginResponse login(String username, String password) {
-    return pokemonLoginService.login(username, password);
+  @PostMapping("/login")
+  public class ResponseEntity<LoginResponse> login(String username, String password) {
+    return ResponseEntity.ok(pokemonLoginService.login(username, password));
   }
 }
