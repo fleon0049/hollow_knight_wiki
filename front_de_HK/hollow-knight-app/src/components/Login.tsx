@@ -1,32 +1,11 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import Panel from './Panel'
+import { validarCredenciales } from '../validaciones/credenciales'
 import {
-  type validarCredenciales,
   type Credenciales,
-  type ErroresCredenciales,
 } from '../validaciones/credenciales'
 type Errores = Partial<Record<keyof Credenciales, string>>
 
-export function validarCredenciales(datos: Credenciales): Errores {
-  const [errores, setErrores] = useState<ErroresCredenciales>({})
-  const usuario = datos.usuario.trim()
-
-  if (usuario.length === 0) {
-    errores.usuario = 'Ingresá tu nombre de entrenador'
-  } else if (usuario.length < 3) {
-    errores.usuario = 'Debe tener al menos 3 caracteres'
-  } else if (!/^[a-zA-Z0-9_]+$/.test(usuario)) {
-    errores.usuario = 'Solo letras, números y guion bajo'
-  }
-
-  if (datos.password.length === 0) {
-    errores.password = 'Ingresá tu contraseña'
-  } else if (datos.password.length < 6) {
-    errores.password = 'Debe tener al menos 6 caracteres'
-  }
-
-  return errores
-}
 type LoginProps = {
   onLogin: (usuario: string) => void
 }
