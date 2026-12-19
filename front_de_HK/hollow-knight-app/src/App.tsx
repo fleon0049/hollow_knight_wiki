@@ -3,6 +3,7 @@ import './App.css'
 import Login from './components/Login'
 import Pokedex from './components/Pokedex'
 import Team from './components/Team'
+import Combates from './components/combate/Combates'
 import {
   borrarSesion,
   guardarSesion,
@@ -11,7 +12,7 @@ import {
   type Sesion,
 } from './api/cliente'
 
-type Vista = 'pokedex' | 'equipos'
+type Vista = 'pokedex' | 'equipos' | 'combates'
 
 // setTimeout no acepta más de ~24,8 días; si el token dura más, el 401 del backend cierra la sesión.
 const MAX_TIMEOUT_MS = 2_147_483_647
@@ -76,6 +77,14 @@ function App() {
           >
             Mis equipos
           </button>
+          <button
+            type="button"
+            className={vista === 'combates' ? 'tab active' : 'tab'}
+            aria-current={vista === 'combates' ? 'page' : undefined}
+            onClick={() => setVista('combates')}
+          >
+            Combates
+          </button>
         </nav>
         <div className="user-box">
           <span>
@@ -87,7 +96,11 @@ function App() {
         </div>
       </header>
 
-      {vista === 'pokedex' ? <Pokedex /> : <Team />}
+      {vista === 'pokedex' && <Pokedex />}
+      {vista === 'equipos' && <Team />}
+      {vista === 'combates' && (
+        <Combates entrenador={sesion.usuario} onIrAEquipos={() => setVista('equipos')} />
+      )}
     </main>
   )
 }

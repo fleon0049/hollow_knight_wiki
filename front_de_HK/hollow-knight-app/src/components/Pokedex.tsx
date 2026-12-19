@@ -1,19 +1,26 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import DetallePokemon from './DetallePokemon'
 import SearchPanel from './SearchPanel'
+import TipoPill from './TipoPill'
 import { apiFetch } from '../api/cliente'
+import { numeroPokedex, type PokemonResumen } from '../pokemon/pokemon'
+import { infoTipo, ordenarTipos } from '../pokemon/tipos'
 
-type Pokemon = {
-  id?: number | null
-  name: string
-  height?: number
-  weight?: number
-  types?: Array<{ type?: { name?: string } }>
-  stats?: Array<{ baseStat?: number; stat?: { name?: string } }>
+// Cuántas tarjetas se agregan cada vez: son más de mil Pokémon y no conviene dibujarlos todos juntos
+const PAGINA = 60
+
+/** "#25", "0025" o "Mr Mime" → "25", "25", "mr-mime" (los nombres de la PokeAPI usan guiones). */
+function normalizarBusqueda(texto: string): string {
+  const valor = texto.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-')
+  return /^\d+$/.test(valor) ? String(Number(valor)) : valor
 }
 
 export default function Pokedex() {
   const [query, setQuery] = useState('')
-  const [pokemons, setPokemons] = useState<Pokemon[]>([])
+  const [tipo, setTipo] = useState<string | null>(null)
+  const [limite, setLimite] = useState(PAGINA)
+  const [seleccionado, setSeleccionado] = useState<PokemonResumen | null>(null)
+  const [pokemons, setPokemons] = useState<PokemonResumen[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -25,10 +32,11 @@ export default function Pokedex() {
         const response = await apiFetch('/api/pokemon')
 
         if (!response.ok) {
-          throw new Error('No se pudo cargar la lista de Pokémon.')
+          const cuerpo = (await response.json().catch(() => null)) as { error?: string } | null
+          throw new Error(cuerpo?.error ?? 'No se pudo cargar la lista de Pokémon.')
         }
 
-        const data = (await response.json()) as Pokemon[]
+        const data = (await response.json()) as PokemonResumen[]
         if (!ignorar) setPokemons(data)
       } catch (err) {
         if (!ignorar) setError(err instanceof Error ? err.message : 'Error al cargar los Pokémon.')
@@ -44,19 +52,34 @@ export default function Pokedex() {
     }
   }, [])
 
-  const filteredPokemons = useMemo(() => {
-    const value = query.trim().toLowerCase()
+  const tiposDisponibles = useMemo(
+    () => ordenarTipos(new Set(pokemons.flatMap((pokemon) => pokemon.types))),
+    [pokemons],
+  )
 
-    if (!value) {
-      return pokemons
-    }
+  const filteredPokemons = useMemo(() => {
+    const value = normalizarBusqueda(query)
 
     return pokemons.filter((pokemon) => {
-      const name = pokemon.name?.toLowerCase() ?? ''
-      const id = pokemon.id != null ? String(pokemon.id) : ''
-      return name.includes(value) || id.includes(value)
+      if (tipo && !pokemon.types.includes(tipo)) return false
+      if (!value) return true
+      return pokemon.name.includes(value) || String(pokemon.id).includes(value)
     })
-  }, [pokemons, query])
+  }, [pokemons, query, tipo])
+
+  // Al cambiar el filtro se vuelve a la primera página (se hace acá y no en un efecto)
+  const cambiarBusqueda = (valor: string) => {
+    setQuery(valor)
+    setLimite(PAGINA)
+  }
+
+  const cambiarTipo = (nuevo: string | null) => {
+    setTipo((actual) => (actual === nuevo ? null : nuevo))
+    setLimite(PAGINA)
+  }
+
+  const visibles = filteredPokemons.slice(0, limite)
+  const restantes = filteredPokemons.length - visibles.length
 
   return (
     <>
@@ -64,46 +87,99 @@ export default function Pokedex() {
         eyebrow="Pokédex"
         titulo="Buscar Pokémon"
         value={query}
-        onChange={setQuery}
-        placeholder="Escribe el nombre o ID del Pokémon"
+        onChange={cambiarBusqueda}
+        placeholder="Escribe el nombre o número del Pokémon"
         ariaLabel="Buscar Pokémon"
-      />
+      >
+        {tiposDisponibles.length > 0 && (
+          <div className="type-filter" role="group" aria-label="Filtrar por tipo">
+            <button
+              type="button"
+              className="type-chip"
+              aria-pressed={tipo === null}
+              onClick={() => cambiarTipo(null)}
+            >
+              Todos
+            </button>
+            {tiposDisponibles.map((nombre) => {
+              const { etiqueta, fondo, texto } = infoTipo(nombre)
+              const colores = { '--tipo-fondo': fondo, '--tipo-texto': texto } as CSSProperties
+              return (
+                <button
+                  key={nombre}
+                  type="button"
+                  className="type-chip"
+                  style={colores}
+                  aria-pressed={tipo === nombre}
+                  onClick={() => cambiarTipo(nombre)}
+                >
+                  {etiqueta}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </SearchPanel>
 
       {loading && <p className="status">Cargando Pokémon...</p>}
       {error && <p className="status error">{error}</p>}
 
-      {!loading && !error && filteredPokemons.length === 0 && (
-        <p className="status">No se encontraron resultados.</p>
+      {!loading && !error && (
+        <p className="status" aria-live="polite">
+          {filteredPokemons.length === 0
+            ? 'No se encontraron resultados.'
+            : `${filteredPokemons.length} Pokémon${restantes > 0 ? ` · mostrando ${visibles.length}` : ''}`}
+        </p>
       )}
 
       <section className="pokemon-grid">
-        {filteredPokemons.map((pokemon) => (
-          // El listado de la PokeAPI solo trae el nombre (sin id), así que usamos el nombre como key
-          <article key={pokemon.id ?? pokemon.name} className="pokemon-card">
-            {pokemon.id != null && <div className="pokemon-id">#{pokemon.id}</div>}
-            <h2>{pokemon.name}</h2>
-            <div className="meta">
-              <span>Altura: {pokemon.height ?? 0}</span>
-              <span>Peso: {pokemon.weight ?? 0}</span>
-            </div>
+        {visibles.map((pokemon) => (
+          <article key={pokemon.id} className="pokemon-card">
+            <img
+              className="pokemon-sprite"
+              src={pokemon.sprite}
+              alt={pokemon.name}
+              width={96}
+              height={96}
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="pokemon-id">{numeroPokedex(pokemon.id)}</div>
+            <h2>
+              {/* El botón ocupa toda la tarjeta (ver .card-button::after) */}
+              <button
+                type="button"
+                className="card-button"
+                aria-haspopup="dialog"
+                onClick={() => setSeleccionado(pokemon)}
+              >
+                {pokemon.name}
+              </button>
+            </h2>
             <div className="types">
-              {(pokemon.types ?? []).map((typeSlot, index) => (
-                <span key={`${pokemon.name}-${typeSlot.type?.name ?? index}`} className="type-pill">
-                  {typeSlot.type?.name ?? 'unknown'}
-                </span>
-              ))}
-            </div>
-            <div className="stats">
-              {(pokemon.stats ?? []).slice(0, 3).map((stat, index) => (
-                <div key={`${pokemon.name}-stat-${index}`} className="stat-row">
-                  <span>{stat.stat?.name ?? 'stat'}</span>
-                  <strong>{stat.baseStat ?? 0}</strong>
-                </div>
+              {pokemon.types.map((nombre) => (
+                <TipoPill key={nombre} tipo={nombre} />
               ))}
             </div>
           </article>
         ))}
       </section>
+
+      {restantes > 0 && (
+        <div className="load-more">
+          <button type="button" className="btn-primary" onClick={() => setLimite((n) => n + PAGINA)}>
+            Ver más ({restantes} restantes)
+          </button>
+        </div>
+      )}
+
+      {seleccionado && (
+        <DetallePokemon
+          key={seleccionado.id}
+          pokemon={seleccionado}
+          onCerrar={() => setSeleccionado(null)}
+        />
+      )}
     </>
   )
 }

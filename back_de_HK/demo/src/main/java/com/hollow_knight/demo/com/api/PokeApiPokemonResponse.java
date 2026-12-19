@@ -80,6 +80,8 @@ public class PokeApiPokemonResponse {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class PokeApiSprites {
         private String frontDefault;
+        private String backDefault;
+        private PokeApiOtherSprites other;
 
         public String getFrontDefault() {
             return frontDefault;
@@ -89,6 +91,59 @@ public class PokeApiPokemonResponse {
         public void setFrontDefault(String frontDefault) {
             this.frontDefault = frontDefault;
         }
+
+        /** El Pokémon de espaldas (96x96), como se ve el propio en un combate. */
+        public String getBackDefault() {
+            return backDefault;
+        }
+
+        @com.fasterxml.jackson.annotation.JsonProperty("back_default")
+        public void setBackDefault(String backDefault) {
+            this.backDefault = backDefault;
+        }
+
+        public PokeApiOtherSprites getOther() {
+            return other;
+        }
+
+        public void setOther(PokeApiOtherSprites other) {
+            this.other = other;
+        }
+
+        /** La ilustración oficial (475x475), o null si la PokeAPI no la tiene. */
+        public String getArtwork() {
+            if (other == null || other.officialArtwork() == null) {
+                return null;
+            }
+            return other.officialArtwork().frontDefault();
+        }
+
+        /** GIF animado de frente, o null (las formas más nuevas todavía no lo tienen). */
+        public String getAnimado() {
+            return other == null || other.showdown() == null ? null : other.showdown().frontDefault();
+        }
+
+        /** GIF animado de espaldas, o null. */
+        public String getAnimadoBack() {
+            return other == null || other.showdown() == null ? null : other.showdown().backDefault();
+        }
+    }
+
+    // --- "sprites": { "other": { "official-artwork": { "front_default": "https://..." }, "showdown": {...} } } ---
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record PokeApiOtherSprites(
+            @com.fasterxml.jackson.annotation.JsonProperty("official-artwork") PokeApiArtwork officialArtwork,
+            PokeApiShowdown showdown) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record PokeApiArtwork(@com.fasterxml.jackson.annotation.JsonProperty("front_default") String frontDefault) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record PokeApiShowdown(
+            @com.fasterxml.jackson.annotation.JsonProperty("front_default") String frontDefault,
+            @com.fasterxml.jackson.annotation.JsonProperty("back_default") String backDefault) {
     }
 
     // --- Clases anidadas para "types": [{ "slot": 1, "type": { "name": "normal" } }] ---

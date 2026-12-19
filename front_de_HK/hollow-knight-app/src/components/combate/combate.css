@@ -1,0 +1,1284 @@
+/* ---------- Combates: estilo propio de "estadio nocturno" ---------- */
+/* El reset de Tailwind deja títulos, fieldsets y botones sin estilo: acá se definen explícitos. */
+
+.combates-page {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.combates-page h2 {
+  margin: 6px 0 10px;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.combates-page h3 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.combate-ayuda {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+/* ---------- Configuración ---------- */
+.combate-config {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 28px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.combate-config h2 {
+  margin: 0;
+}
+
+.combate-intro {
+  margin: -12px 0 0;
+  color: #cbd5e1;
+}
+
+.opciones {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.opciones legend {
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #93c5fd;
+}
+
+.opciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(2, 8, 23, 0.55);
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.opcion strong {
+  font-size: 1rem;
+  color: #f8fafc;
+}
+
+.opcion span {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.opcion:hover:not(:disabled) {
+  border-color: #60a5fa;
+}
+
+.opcion:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.opcion[aria-pressed='true'] {
+  border-color: #3b82f6;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(2, 8, 23, 0.6));
+  box-shadow: 0 0 0 1px #3b82f6 inset;
+}
+
+.opcion:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mini-equipo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.mini-equipo img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+
+.combate-sin-equipos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  color: #cbd5e1;
+}
+
+.combate-sin-equipos p {
+  margin: 0;
+}
+
+.combate-config-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.combate-config-acciones .btn-primary {
+  padding: 12px 26px;
+  font-size: 1rem;
+}
+
+/* ---------- Vista previa ---------- */
+.vista-previa {
+  padding: 24px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.vista-previa-header p:last-child {
+  margin: 0 0 20px;
+  color: #cbd5e1;
+}
+
+.vista-previa-equipos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.preview-vs {
+  align-self: center;
+  font-size: 2rem;
+  font-weight: 900;
+  font-style: italic;
+  color: #f8fafc;
+  text-shadow:
+    0 0 18px rgba(96, 165, 250, 0.8),
+    0 0 30px rgba(244, 114, 182, 0.5);
+}
+
+.preview-lado {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(2, 8, 23, 0.5);
+}
+
+.preview-jugador {
+  border-top: 3px solid #38bdf8;
+}
+
+.preview-rival {
+  border-top: 3px solid #fb7185;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.preview-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.8);
+  color: #f8fafc;
+  text-align: center;
+}
+
+button.preview-card {
+  cursor: pointer;
+}
+
+button.preview-card:hover:not(:disabled) {
+  border-color: #60a5fa;
+}
+
+button.preview-card:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+button.preview-card[aria-pressed='true'] {
+  border-color: #38bdf8;
+  background: linear-gradient(160deg, rgba(14, 165, 233, 0.3), rgba(15, 23, 42, 0.9));
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+}
+
+button.preview-card:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.preview-card img {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+
+.preview-sin-imagen {
+  width: 72px;
+  height: 72px;
+}
+
+.preview-nombre {
+  font-weight: 700;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.preview-card .types {
+  gap: 4px;
+}
+
+.preview-card .type-pill {
+  padding: 3px 8px;
+  font-size: 0.68rem;
+}
+
+.preview-orden {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0ea5e9;
+  color: #f0f9ff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.preview-mega {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#0f172a, #0f172a) padding-box,
+    conic-gradient(#f472b6, #a78bfa, #38bdf8, #4ade80, #facc15, #f472b6) border-box;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #f5d0fe;
+}
+
+.vista-previa-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.preview-contador {
+  margin-right: auto;
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+/* ---------- Combate ---------- */
+.combate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  align-items: start;
+}
+
+.combate-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+
+.combate-etiqueta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #93c5fd;
+}
+
+.combate-turno {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(2, 8, 23, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.combate-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.control-velocidad {
+  display: flex;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+.control {
+  padding: 5px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.7);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.control-velocidad .control {
+  border: none;
+  border-radius: 0;
+}
+
+.control:hover {
+  color: #f8fafc;
+  background: rgba(37, 99, 235, 0.35);
+}
+
+.control:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.control[aria-pressed='true'] {
+  background: #2563eb;
+  color: #eff6ff;
+}
+
+/* ---------- Arena ---------- */
+.arena {
+  --escala-rival: 1.8;
+  --escala-jugador: 2.25;
+  position: relative;
+  height: clamp(330px, 44vw, 470px);
+  border-radius: 22px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 20px 50px rgba(2, 8, 23, 0.5);
+}
+
+.combate-dobles .arena {
+  --escala-rival: 1.45;
+  --escala-jugador: 1.75;
+}
+
+.arena-cielo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 45% 60% at 18% -10%, rgba(56, 189, 248, 0.38), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 82% -10%, rgba(244, 114, 182, 0.32), transparent 70%),
+    linear-gradient(180deg, #070b1f 0%, #141c45 38%, #22336b 50%, #0f2c44 51%, #0a2031 100%);
+}
+
+/* Las tribunas: una franja de luces chiquitas sobre el horizonte */
+.arena-cielo::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40%;
+  height: 10%;
+  background-image: radial-gradient(circle, rgba(226, 232, 240, 0.55) 1px, transparent 1.5px);
+  background-size: 14px 9px;
+  mask-image: linear-gradient(to bottom, transparent, black 40%, black 70%, transparent);
+  opacity: 0.6;
+}
+
+.arena-piso {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -12%;
+  height: 62%;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.2) 1px, transparent 1px);
+  background-size: 52px 52px;
+  transform: perspective(520px) rotateX(60deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(to top, black 45%, transparent);
+}
+
+/* El círculo central de la cancha */
+.arena-piso::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 220px;
+  height: 220px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 3px solid rgba(186, 230, 253, 0.35);
+  box-shadow: 0 0 30px rgba(56, 189, 248, 0.25);
+}
+
+.campo {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+}
+
+.campo-rival {
+  --color-lado: rgba(251, 113, 133, 0.7);
+  right: 4%;
+  top: 13%;
+}
+
+.campo-jugador {
+  --color-lado: rgba(56, 189, 248, 0.7);
+  left: 2%;
+  bottom: 3%;
+}
+
+.puesto {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 200px;
+  height: 170px;
+}
+
+.campo-jugador .puesto {
+  width: 240px;
+  height: 220px;
+}
+
+.combate-dobles .puesto {
+  width: 150px;
+  height: 150px;
+}
+
+.combate-dobles .campo-jugador .puesto {
+  width: 190px;
+  height: 200px;
+}
+
+.plataforma {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 92%;
+  height: 46px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(2, 8, 23, 0.8) 35%, rgba(2, 8, 23, 0.25) 68%, transparent 71%);
+  box-shadow:
+    0 0 0 2px var(--color-lado) inset,
+    0 0 26px var(--color-lado);
+}
+
+.puesto.es-mega .plataforma {
+  box-shadow:
+    0 0 0 2px rgba(232, 121, 249, 0.85) inset,
+    0 0 30px rgba(232, 121, 249, 0.7);
+}
+
+.puesto-sprite {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.sprite-combate {
+  --escala: 2;
+  width: calc(var(--ancho) * var(--escala));
+  max-width: 260px;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.5));
+  user-select: none;
+}
+
+.campo-rival .sprite-combate {
+  --escala: var(--escala-rival);
+  max-width: 210px;
+}
+
+.campo-jugador .sprite-combate {
+  --escala: var(--escala-jugador);
+}
+
+.combate-dobles .campo-rival .sprite-combate {
+  max-width: 185px;
+}
+
+.combate-dobles .campo-jugador .sprite-combate {
+  max-width: 230px;
+}
+
+.sprite-combate.cargando {
+  visibility: hidden;
+}
+
+.sprite-combate.ilustracion {
+  image-rendering: auto;
+}
+
+.sprite-vacio {
+  width: 80px;
+  height: 80px;
+}
+
+/* ---------- Fichas e indicadores ---------- */
+.indicador {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(2, 8, 23, 0.7);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.indicador-rival {
+  top: 12px;
+  left: 14px;
+}
+
+.indicador-jugador {
+  right: 14px;
+  bottom: 12px;
+}
+
+.indicador-nombre {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.indicador-bolas {
+  display: flex;
+  gap: 4px;
+}
+
+/* Una bola propia: mitad de color, mitad blanca, con la franja del medio */
+.bola {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--color-bola) 0 45%, #0f172a 45% 55%, #f8fafc 55%);
+  box-shadow: 0 0 0 1px #0f172a;
+}
+
+.indicador-rival .bola {
+  --color-bola: #fb7185;
+}
+
+.indicador-jugador .bola {
+  --color-bola: #38bdf8;
+}
+
+.bola.fuera {
+  background: #475569;
+  opacity: 0.6;
+}
+
+.indicador-mega {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(192, 38, 211, 0.35);
+  color: #f5d0fe;
+  font-size: 0.68rem;
+}
+
+.fichas {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(290px, 44%);
+}
+
+.fichas-rival {
+  top: 46px;
+  left: 14px;
+}
+
+.fichas-jugador {
+  right: 14px;
+  bottom: 46px;
+}
+
+.ficha {
+  --color: #38bdf8;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-left: 4px solid var(--color);
+  background: rgba(2, 8, 23, 0.8);
+  backdrop-filter: blur(4px);
+}
+
+.ficha-rival {
+  --color: #fb7185;
+}
+
+.ficha.caida {
+  opacity: 0.5;
+}
+
+.ficha-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ficha-nombre {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ficha-mega {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.ficha-nivel {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.hp-barra {
+  display: block;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.hp-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition:
+    width 0.6s ease-out,
+    background 0.6s;
+}
+
+.hp-barra.chica {
+  height: 6px;
+  margin: 4px 0;
+}
+
+.ficha-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 5px;
+  font-size: 0.72rem;
+}
+
+.ficha-ps {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #e2e8f0;
+}
+
+.ficha-estado,
+.ficha-cambio {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 800;
+}
+
+.estado-quemado {
+  background: #c2410c;
+  color: #fff7ed;
+}
+
+.estado-paralizado {
+  background: #ca8a04;
+  color: #0f172a;
+}
+
+.estado-envenenado {
+  background: #7e22ce;
+  color: #faf5ff;
+}
+
+.ficha-cambio.sube {
+  background: rgba(34, 197, 94, 0.25);
+  color: #bbf7d0;
+}
+
+.ficha-cambio.baja {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fecaca;
+}
+
+/* ---------- Resultado ---------- */
+.resultado {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: rgba(2, 8, 23, 0.55);
+  animation: aparecer 0.4s ease-out;
+}
+
+.resultado strong {
+  padding: 10px 40px;
+  transform: skewX(-10deg);
+  background: linear-gradient(90deg, #2563eb, #7c3aed);
+  box-shadow: 0 0 40px rgba(124, 58, 237, 0.6);
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.resultado.derrota strong {
+  background: linear-gradient(90deg, #9f1239, #7f1d1d);
+  box-shadow: 0 0 40px rgba(159, 18, 57, 0.6);
+}
+
+.resultado.empate strong {
+  background: #475569;
+  box-shadow: none;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+/* ---------- Mensajes ---------- */
+.mensaje {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  margin-top: 12px;
+  padding: 12px 16px 12px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-left: 4px solid #60a5fa;
+  background: #0b1226;
+}
+
+.mensaje.avanzable {
+  cursor: pointer;
+}
+
+.mensaje p {
+  flex: 1;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.mensaje-siguiente {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(96, 165, 250, 0.2);
+  color: #bfdbfe;
+  cursor: pointer;
+  animation: latido 1s ease-in-out infinite;
+}
+
+.mensaje-siguiente:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+@keyframes latido {
+  50% {
+    translate: 3px 0;
+  }
+}
+
+/* ---------- Acciones ---------- */
+.acciones {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.88);
+}
+
+.acciones-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.acciones-paso {
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1d4ed8;
+  font-size: 0.75rem;
+}
+
+.acciones-botones {
+  display: flex;
+  gap: 8px;
+}
+
+.acciones-botones .btn-secondary {
+  padding: 6px 14px;
+}
+
+.acciones-fin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.movimientos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.movimiento {
+  --tipo: #64748b;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--tipo) 65%, transparent);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--tipo) 40%, #0f172a) 0%, #0f172a 80%);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+
+.movimiento:hover {
+  border-color: var(--tipo);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--tipo) 45%, transparent);
+  transform: translateY(-1px);
+}
+
+.movimiento:focus-visible {
+  outline: 2px solid #f8fafc;
+  outline-offset: 2px;
+}
+
+.movimiento-nombre {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.movimiento-datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.movimiento-datos .type-pill {
+  padding: 2px 8px;
+  font-size: 0.68rem;
+}
+
+.movimiento-eficacia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.movimiento-eficacia:empty {
+  display: none;
+}
+
+.eficacia {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.eficacia.super {
+  background: #166534;
+  color: #dcfce7;
+}
+
+.eficacia.poco {
+  background: #9a3412;
+  color: #ffedd5;
+}
+
+.eficacia.nulo {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.eficacia.normal {
+  background: rgba(148, 163, 184, 0.22);
+  color: #e2e8f0;
+}
+
+/* El botón de mega: un borde con todos los colores y una piedra redonda propia */
+.megas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.boton-mega {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(#0f172a, #0f172a) padding-box,
+    conic-gradient(#f472b6, #a78bfa, #38bdf8, #4ade80, #facc15, #f472b6) border-box;
+  color: #f8fafc;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton-mega:hover {
+  box-shadow: 0 0 14px rgba(217, 70, 239, 0.4);
+}
+
+.boton-mega:focus-visible {
+  outline: 2px solid #f8fafc;
+  outline-offset: 2px;
+}
+
+.boton-mega[aria-pressed='true'] {
+  background:
+    linear-gradient(135deg, #7c3aed, #db2777) padding-box,
+    conic-gradient(#f472b6, #a78bfa, #38bdf8, #4ade80, #facc15, #f472b6) border-box;
+  box-shadow: 0 0 20px rgba(217, 70, 239, 0.6);
+}
+
+.boton-mega-icono {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 35%, #ffffff 0 14%, transparent 15%),
+    conic-gradient(#f472b6, #a78bfa, #38bdf8, #4ade80, #facc15, #f472b6);
+}
+
+.boton-mega[aria-pressed='true'] .boton-mega-icono {
+  animation: girar 2.5s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.objetivos,
+.banca {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.objetivo,
+.boton-pokemon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(2, 8, 23, 0.6);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+}
+
+.objetivo {
+  flex-wrap: wrap;
+}
+
+.objetivo:hover,
+.boton-pokemon:hover {
+  border-color: #60a5fa;
+}
+
+.objetivo:focus-visible,
+.boton-pokemon:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.objetivo img,
+.boton-pokemon img {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+
+.boton-pokemon > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.boton-pokemon small {
+  color: #94a3b8;
+}
+
+/* ---------- Registro ---------- */
+.registro {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.registro ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 640px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+}
+
+.registro-turno {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  color: #93c5fd;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 960px) {
+  .combate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .registro {
+    position: static;
+  }
+
+  .registro ol {
+    max-height: 240px;
+  }
+
+  .vista-previa-equipos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .arena {
+    --escala-rival: 1.2;
+    --escala-jugador: 1.45;
+    height: 400px;
+  }
+
+  .campo-rival {
+    top: 20%;
+  }
+
+  .campo-rival .sprite-combate {
+    max-width: 120px;
+  }
+
+  .campo-jugador .sprite-combate {
+    max-width: 150px;
+  }
+
+  .combate-dobles .puesto {
+    width: 84px;
+  }
+
+  .combate-dobles .campo-jugador .puesto {
+    width: 100px;
+  }
+
+  .combate-dobles .campo-rival .sprite-combate {
+    max-width: 88px;
+  }
+
+  .combate-dobles .campo-jugador .sprite-combate {
+    max-width: 110px;
+  }
+
+  .indicador-nombre {
+    max-width: 130px;
+  }
+
+  .ficha-nivel {
+    display: none;
+  }
+
+  .combate-dobles .arena {
+    --escala-rival: 0.95;
+    --escala-jugador: 1.15;
+  }
+
+  .puesto,
+  .combate-dobles .puesto {
+    width: 110px;
+    height: 120px;
+  }
+
+  .campo-jugador .puesto,
+  .combate-dobles .campo-jugador .puesto {
+    width: 140px;
+    height: 150px;
+  }
+
+  .plataforma {
+    height: 30px;
+  }
+
+  .fichas {
+    width: 50%;
+  }
+
+  /* En dobles, las fichas de cada lado van en fila para no tapar a los Pokémon */
+  .combate-dobles .arena {
+    height: 480px;
+  }
+
+  .combate-dobles .fichas {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .combate-dobles .ficha {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .combate-dobles .campo-rival {
+    top: 112px;
+  }
+
+  .combate-dobles .campo-jugador {
+    bottom: 108px;
+  }
+
+  .combate-dobles .campo-jugador .puesto {
+    height: 130px;
+  }
+
+  .ficha {
+    padding: 6px 8px;
+  }
+
+  .ficha-nombre {
+    font-size: 0.85rem;
+  }
+
+  .movimientos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-barra span,
+  .resultado,
+  .mensaje-siguiente,
+  .boton-mega[aria-pressed='true'] .boton-mega-icono {
+    transition: none;
+    animation: none;
+  }
+}

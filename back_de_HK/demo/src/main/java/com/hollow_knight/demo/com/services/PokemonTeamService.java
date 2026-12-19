@@ -3,7 +3,6 @@ package com.hollow_knight.demo.com.services;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,8 +24,6 @@ public class PokemonTeamService {
 
     public static final int MAX_POKEMON = 6;
     private static final int NOMBRE_MAX = 50;
-    // Nombres de la PokeAPI ("mr-mime") o ids numéricos. También evita armar URLs raras hacia la PokeAPI.
-    private static final Pattern NOMBRE_POKEMON = Pattern.compile("^[a-z0-9-]{1,100}$");
 
     private final EquipoRepository equipoRepository;
     private final UsuarioRepository usuarioRepository;
@@ -79,7 +76,7 @@ public class PokemonTeamService {
 
         Equipo equipo = new Equipo(nombre, duenio);
         for (String nombrePokemon : nombres) {
-            if (!NOMBRE_POKEMON.matcher(nombrePokemon).matches()) {
+            if (!PokeApiClient.NOMBRE_O_ID.matcher(nombrePokemon).matches()) {
                 throw badRequest("Nombre de Pokémon inválido: \"" + nombrePokemon + "\"");
             }
             PokeApiPokemonResponse pokemon = pokeApiClient.getPokemon(nombrePokemon);

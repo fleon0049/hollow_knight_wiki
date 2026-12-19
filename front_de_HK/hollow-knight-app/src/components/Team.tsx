@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import SearchPanel from './SearchPanel'
+import TipoPill from './TipoPill'
 import { apiFetch } from '../api/cliente'
 
 // El backend toma el entrenador del JWT, así que no hace falta mandarlo
@@ -223,7 +224,7 @@ export default function Team() {
                   {p.sprite && <img src={p.sprite} alt={p.nombre} width={56} />}
                   <figcaption>
                     {p.nombre}
-                    {p.tipo && <span className="type-pill">{p.tipo}</span>}
+                    {p.tipo && <TipoPill tipo={p.tipo} />}
                   </figcaption>
                 </figure>
               ))}
