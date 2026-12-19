@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import SearchPanel from './SearchPanel'
+import TipoPill from './TipoPill'
+import { apiFetch } from '../api/cliente'
 
-const API_EQUIPOS = 'http://localhost:8080/api/equipos'
+// El backend toma el entrenador del JWT, así que no hace falta mandarlo
+const RUTA_EQUIPOS = '/api/equipos'
 const MAX_POKEMON = 6
 
 type PokemonEnEquipo = { nombre: string; sprite: string | null; tipo: string | null }
@@ -14,15 +17,19 @@ type PokeApiRespuesta = {
 }
 
 async function buscarPokemon(nombre: string): Promise<PokemonElegido> {
-  const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${nombre}`)
+  const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(nombre)}`)
   if (!res.ok) throw new Error(`No encontramos "${nombre}" en la PokeAPI`)
   const data = (await res.json()) as PokeApiRespuesta
   return { nombre: data.name, sprite: data.sprites.front_default }
 }
 
-type Props = { entrenador: string }
+async function pedirEquipos(): Promise<Equipo[]> {
+  const res = await apiFetch(RUTA_EQUIPOS)
+  if (!res.ok) throw new Error('No se pudieron cargar tus equipos')
+  return (await res.json()) as Equipo[]
+}
 
-export default function Team({ entrenador }: Props) {
+export default function Team() {
   const [nombreEquipo, setNombreEquipo] = useState('')
   const [busqueda, setBusqueda] = useState('')
   const [elegidos, setElegidos] = useState<PokemonElegido[]>([])
@@ -35,13 +42,11 @@ export default function Team({ entrenador }: Props) {
   // Se usa después de guardar un equipo (no dentro de un efecto)
   const cargarEquipos = useCallback(async () => {
     try {
-      const res = await fetch(`${API_EQUIPOS}?entrenador=${encodeURIComponent(entrenador)}`)
-      if (!res.ok) throw new Error('No se pudieron cargar tus equipos')
-      setEquipos((await res.json()) as Equipo[])
+      setEquipos(await pedirEquipos())
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error desconocido')
     }
-  }, [entrenador])
+  }, [])
 
   // Carga inicial: el efecto solo sincroniza con la API.
   // Los setState ocurren cuando llega la respuesta, no de forma sincrónica.
@@ -50,9 +55,7 @@ export default function Team({ entrenador }: Props) {
 
     const cargarInicial = async () => {
       try {
-        const res = await fetch(`${API_EQUIPOS}?entrenador=${encodeURIComponent(entrenador)}`)
-        if (!res.ok) throw new Error('No se pudieron cargar tus equipos')
-        const data = (await res.json()) as Equipo[]
+        const data = await pedirEquipos()
         if (!ignorar) setEquipos(data)
       } catch (err) {
         if (!ignorar) setError(err instanceof Error ? err.message : 'Error desconocido')
@@ -61,12 +64,11 @@ export default function Team({ entrenador }: Props) {
 
     cargarInicial()
 
-    // Si el componente se desmonta o cambia el entrenador antes de que llegue
-    // la respuesta, ignoramos el resultado viejo
+    // Si el componente se desmonta antes de que llegue la respuesta, ignoramos el resultado viejo
     return () => {
       ignorar = true
     }
-  }, [entrenador])
+  }, [])
 
   const agregarPokemon = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -116,12 +118,11 @@ export default function Team({ entrenador }: Props) {
 
     setGuardando(true)
     try {
-      const res = await fetch(API_EQUIPOS, {
+      const res = await apiFetch(RUTA_EQUIPOS, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           nombre: nombreEquipo.trim(),
-          entrenador,
           pokemones: elegidos.map((p) => p.nombre),
         }),
       })
@@ -143,81 +144,97 @@ export default function Team({ entrenador }: Props) {
   }
 
   const eliminarEquipo = async (id: number) => {
-    const res = await fetch(`${API_EQUIPOS}/${id}`, { method: 'DELETE' })
-    if (!res.ok) {
-      setError('No se pudo eliminar el equipo')
-      return
+    setError(null)
+    setMensaje(null)
+    try {
+      const res = await apiFetch(`${RUTA_EQUIPOS}/${id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error('No se pudo eliminar el equipo')
+      setEquipos((prev) => prev.filter((eq) => eq.id !== id))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error desconocido')
     }
-    setEquipos((prev) => prev.filter((eq) => eq.id !== id))
   }
 
   return (
-    <section>
-      <h2>Crear equipo</h2>
+    <section className="team-page">
+      <div className="panel team-builder">
+        <h2>Crear equipo</h2>
 
-      <label>
-        Nombre del equipo
-        <input value={nombreEquipo} onChange={(e) => setNombreEquipo(e.target.value)} />
-      </label>
+        <label className="field">
+          Nombre del equipo
+          <input
+            value={nombreEquipo}
+            onChange={(e) => setNombreEquipo(e.target.value)}
+            maxLength={50}
+            placeholder="ej: Equipo Kanto"
+          />
+        </label>
 
-      <form onSubmit={agregarPokemon}>
-        <SearchPanel
-          eyebrow="Equipo"
-          titulo="Agregar Pokémon"
-          nivel="h2"
-          value={busqueda}
-          onChange={setBusqueda}
-          placeholder="ej: pikachu"
-          ariaLabel="Buscar Pokémon para el equipo"
-        >
-          <button type="submit" disabled={buscando || elegidos.length >= MAX_POKEMON}>
-            {buscando ? 'Buscando...' : 'Agregar'}
-          </button>
-        </SearchPanel>
-      </form>
-
-      <ul>
-        {elegidos.map((p) => (
-          <li key={p.nombre}>
-            {p.sprite && <img src={p.sprite} alt={p.nombre} width={56} />}
-            {p.nombre}
-            <button type="button" onClick={() => quitarPokemon(p.nombre)}>
-              Quitar
+        <form onSubmit={agregarPokemon}>
+          <SearchPanel
+            eyebrow="Equipo"
+            titulo="Agregar Pokémon"
+            nivel="h2"
+            value={busqueda}
+            onChange={setBusqueda}
+            placeholder="ej: pikachu"
+            ariaLabel="Buscar Pokémon para el equipo"
+          >
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={buscando || elegidos.length >= MAX_POKEMON}
+            >
+              {buscando ? 'Buscando...' : 'Agregar'}
             </button>
-          </li>
+          </SearchPanel>
+        </form>
+
+        <ul className="team-slots">
+          {elegidos.map((p) => (
+            <li key={p.nombre} className="team-slot">
+              {p.sprite && <img src={p.sprite} alt={p.nombre} width={56} />}
+              <span>{p.nombre}</span>
+              <button type="button" className="btn-link" onClick={() => quitarPokemon(p.nombre)}>
+                Quitar
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="team-count">{elegidos.length}/{MAX_POKEMON}</p>
+
+        <button type="button" className="btn-primary" onClick={guardarEquipo} disabled={guardando}>
+          {guardando ? 'Guardando...' : 'Guardar equipo'}
+        </button>
+
+        {error && <p role="alert" className="form-error">{error}</p>}
+        {mensaje && <p className="form-ok">{mensaje}</p>}
+      </div>
+
+      <h2 className="team-list-title">Mis equipos</h2>
+      {equipos.length === 0 && <p className="status">Todavía no creaste ningún equipo.</p>}
+
+      <div className="team-list">
+        {equipos.map((eq) => (
+          <article key={eq.id} className="pokemon-card team-card">
+            <h3>{eq.nombre}</h3>
+            <div className="team-members">
+              {eq.pokemones.map((p) => (
+                <figure key={p.nombre}>
+                  {p.sprite && <img src={p.sprite} alt={p.nombre} width={56} />}
+                  <figcaption>
+                    {p.nombre}
+                    {p.tipo && <TipoPill tipo={p.tipo} />}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <button type="button" className="btn-secondary" onClick={() => eliminarEquipo(eq.id)}>
+              Eliminar
+            </button>
+          </article>
         ))}
-      </ul>
-      <p>{elegidos.length}/{MAX_POKEMON}</p>
-
-      <button type="button" onClick={guardarEquipo} disabled={guardando}>
-        {guardando ? 'Guardando...' : 'Guardar equipo'}
-      </button>
-
-      {error && <p role="alert">{error}</p>}
-      {mensaje && <p>{mensaje}</p>}
-
-      <h2>Mis equipos</h2>
-      {equipos.length === 0 && <p>Todavía no creaste ningún equipo.</p>}
-
-      {equipos.map((eq) => (
-        <article key={eq.id}>
-          <h3>{eq.nombre}</h3>
-          <div style={{ display: 'flex', gap: 8 }}>
-            {eq.pokemones.map((p) => (
-              <figure key={p.nombre}>
-                {p.sprite && <img src={p.sprite} alt={p.nombre} width={56} />}
-                <figcaption>
-                  {p.nombre}
-                  {p.tipo && ` (${p.tipo})`}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          <button type="button" onClick={() => eliminarEquipo(eq.id)}>
-            Eliminar
-          </button>
-        </article>
-      ))}
+      </div>
     </section>
   )
 }

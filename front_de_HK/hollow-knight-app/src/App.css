@@ -242,7 +242,8 @@
   max-width: 1100px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  /* auto-fill y no auto-fit: con un solo resultado la tarjeta no se estira a todo el ancho */
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 20px;
 }
 
@@ -263,23 +264,212 @@
 .pokemon-card h2 {
   margin: 0 0 12px;
   text-transform: capitalize;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
+  /* Hay nombres largos, como "squawkabilly-green-plumage" */
+  overflow-wrap: anywhere;
 }
 
-.meta {
+.pokemon-grid .pokemon-card {
+  position: relative;
+  text-align: center;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.pokemon-grid .pokemon-card:hover {
+  border-color: #60a5fa;
+  transform: translateY(-2px);
+}
+
+/* El foco del teclado se marca en toda la tarjeta, no solo en el nombre */
+.pokemon-grid .pokemon-card:has(.card-button:focus-visible) {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.card-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.card-button:focus-visible {
+  outline: none;
+}
+
+/* Estira el área clickeable del botón a toda la tarjeta */
+.card-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* ---------- Detalle de un Pokémon ---------- */
+body:has(.pokemon-dialog[open]) {
+  overflow: hidden;
+}
+
+.pokemon-dialog {
+  width: min(92vw, 460px);
+  max-height: 90vh;
+  /* El reset de Tailwind pone margin: 0, y el <dialog> modal se centra con margin: auto */
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 18px;
+  background: #0f172a;
+  color: #f8fafc;
+  box-shadow: 0 24px 60px rgba(2, 8, 23, 0.6);
+}
+
+.pokemon-dialog::backdrop {
+  background: rgba(2, 8, 23, 0.75);
+}
+
+.pokemon-dialog-body {
+  position: relative;
+  padding: 28px 24px 24px;
+  text-align: center;
+}
+
+.pokemon-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 1.6rem;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.8);
+  color: #e2e8f0;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog-close:hover {
+  border-color: #60a5fa;
+}
+
+.dialog-close:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.dialog-imagen {
+  display: grid;
+  place-items: center;
+  height: 200px;
+  margin-bottom: 8px;
+}
+
+.dialog-imagen img {
+  max-height: 200px;
+  object-fit: contain;
+}
+
+.pokemon-dialog .status {
+  margin: 20px 0 0;
+}
+
+.dialog-datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0 0;
+}
+
+.dialog-datos div {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(2, 8, 23, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.dialog-datos dt {
+  font-size: 0.8rem;
+  color: #93c5fd;
+}
+
+.dialog-datos dd {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.dialog-subtitulo {
+  margin: 20px 0 10px;
+  font-size: 1rem;
+  text-align: left;
+  color: #cbd5e1;
+}
+
+.stat-list {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat-list li {
+  display: grid;
+  grid-template-columns: 7.5rem 2.5rem 1fr;
+  align-items: center;
   gap: 10px;
   font-size: 0.85rem;
-  color: #cbd5e1;
-  margin-bottom: 14px;
+  text-align: left;
+  color: #dbeafe;
+}
+
+.stat-list strong {
+  text-align: right;
+  color: #f8fafc;
+}
+
+.stat-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.stat-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.stat-list .stat-total {
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  font-weight: 700;
+}
+
+.pokemon-sprite {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 4px;
 }
 
 .types {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  margin-bottom: 16px;
 }
 
 .type-pill {
@@ -292,17 +482,335 @@
   font-weight: 700;
 }
 
-.stats {
+/* ---------- Filtro por tipo ---------- */
+.type-filter {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.type-chip {
+  --tipo-fondo: #1d4ed8;
+  --tipo-texto: #eff6ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.7);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Punto con el color del tipo, para reconocerlo sin tener que elegirlo */
+.type-chip::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tipo-fondo);
+}
+
+.type-chip:hover {
+  border-color: var(--tipo-fondo);
+}
+
+.type-chip:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.type-chip[aria-pressed='true'] {
+  border-color: var(--tipo-fondo);
+  background: var(--tipo-fondo);
+  color: var(--tipo-texto);
+}
+
+.type-chip[aria-pressed='true']::before {
+  background: currentColor;
+}
+
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin: 32px auto 0;
+}
+
+/* ---------- Header con sesión y pestañas ---------- */
+.app-header {
+  max-width: 1100px;
+  margin: 0 auto 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tabs {
+  display: flex;
   gap: 8px;
 }
 
-.stat-row {
+.tab {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(15, 23, 42, 0.6);
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.tab:hover {
+  border-color: #60a5fa;
+}
+
+.tab.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #eff6ff;
+  font-weight: 700;
+}
+
+.user-box {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
+  color: #cbd5e1;
+}
+
+.user-box strong {
+  color: #f8fafc;
+}
+
+/* ---------- Botones ---------- */
+.btn-primary,
+.btn-secondary {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border: none;
+  background: #2563eb;
+  color: #eff6ff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.btn-secondary {
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: transparent;
+  color: #e2e8f0;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: #fca5a5;
+  color: #fca5a5;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #93c5fd;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Login / registro ---------- */
+.login-screen {
+  display: grid;
+  place-items: center;
+}
+
+.form-panel {
+  width: min(100%, 400px);
+  padding: 32px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
+}
+
+.form-panel h2 {
+  margin: 8px 0 24px;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.form-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-panel label,
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.form-panel input,
+.field input {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: rgba(2, 8, 23, 0.6);
+  color: #f8fafc;
+  outline: none;
+}
+
+.form-panel input:focus,
+.field input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3);
+}
+
+.form-panel .btn-primary {
+  margin-top: 8px;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 0.85rem;
+}
+
+.form-ok {
+  margin: 0;
+  color: #86efac;
+}
+
+.form-switch {
+  margin: 20px 0 0;
+  text-align: center;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+/* ---------- Equipos ---------- */
+.team-page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.team-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 24px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.team-builder h2,
+.team-list-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.team-builder .search-panel {
+  margin: 0;
+  text-align: left;
+}
+
+.team-builder .search-panel h2 {
+  margin: 6px 0 12px;
+  font-size: 1.2rem;
+}
+
+.team-builder .search-panel input {
+  width: min(100%, 420px);
+  margin-right: 12px;
+  padding: 12px 16px;
+}
+
+.team-builder > .btn-primary {
+  align-self: flex-start;
+}
+
+.team-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 96px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(2, 8, 23, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  text-transform: capitalize;
+}
+
+.team-count {
+  margin: 0;
+  color: #93c5fd;
+}
+
+.team-list-title {
+  margin-bottom: 16px;
+}
+
+.team-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.team-card h3 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.team-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.team-members figure {
+  margin: 0;
+}
+
+.team-members figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   font-size: 0.8rem;
-  color: #dbeafe;
   text-transform: capitalize;
 }
