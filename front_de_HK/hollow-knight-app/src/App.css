@@ -306,3 +306,277 @@
   color: #dbeafe;
   text-transform: capitalize;
 }
+
+/* ---------- Header con sesión y pestañas ---------- */
+.app-header {
+  max-width: 1100px;
+  margin: 0 auto 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.tab {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(15, 23, 42, 0.6);
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.tab:hover {
+  border-color: #60a5fa;
+}
+
+.tab.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #eff6ff;
+  font-weight: 700;
+}
+
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #cbd5e1;
+}
+
+.user-box strong {
+  color: #f8fafc;
+}
+
+/* ---------- Botones ---------- */
+.btn-primary,
+.btn-secondary {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border: none;
+  background: #2563eb;
+  color: #eff6ff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.btn-secondary {
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: transparent;
+  color: #e2e8f0;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: #fca5a5;
+  color: #fca5a5;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #93c5fd;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Login / registro ---------- */
+.login-screen {
+  display: grid;
+  place-items: center;
+}
+
+.form-panel {
+  width: min(100%, 400px);
+  padding: 32px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
+}
+
+.form-panel h2 {
+  margin: 8px 0 24px;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.form-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-panel label,
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.form-panel input,
+.field input {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: rgba(2, 8, 23, 0.6);
+  color: #f8fafc;
+  outline: none;
+}
+
+.form-panel input:focus,
+.field input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3);
+}
+
+.form-panel .btn-primary {
+  margin-top: 8px;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 0.85rem;
+}
+
+.form-ok {
+  margin: 0;
+  color: #86efac;
+}
+
+.form-switch {
+  margin: 20px 0 0;
+  text-align: center;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+/* ---------- Equipos ---------- */
+.team-page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.team-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 24px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.team-builder h2,
+.team-list-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.team-builder .search-panel {
+  margin: 0;
+  text-align: left;
+}
+
+.team-builder .search-panel h2 {
+  margin: 6px 0 12px;
+  font-size: 1.2rem;
+}
+
+.team-builder .search-panel input {
+  width: min(100%, 420px);
+  margin-right: 12px;
+  padding: 12px 16px;
+}
+
+.team-builder > .btn-primary {
+  align-self: flex-start;
+}
+
+.team-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 96px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(2, 8, 23, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  text-transform: capitalize;
+}
+
+.team-count {
+  margin: 0;
+  color: #93c5fd;
+}
+
+.team-list-title {
+  margin-bottom: 16px;
+}
+
+.team-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.team-card h3 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.team-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.team-members figure {
+  margin: 0;
+}
+
+.team-members figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}

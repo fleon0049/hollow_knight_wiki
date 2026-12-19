@@ -18,6 +18,7 @@ public class PokeApiPokemonResponse {
     private Integer weight;
     private List<PokeApiTypeSlot> types;
     private List<PokeApiStatSlot> stats;
+    private PokeApiSprites sprites;
 
     public Long getId() {
         return id;
@@ -65,6 +66,29 @@ public class PokeApiPokemonResponse {
 
     public void setStats(List<PokeApiStatSlot> stats) {
         this.stats = stats;
+    }
+
+    public PokeApiSprites getSprites() {
+        return sprites;
+    }
+
+    public void setSprites(PokeApiSprites sprites) {
+        this.sprites = sprites;
+    }
+
+    // --- "sprites": { "front_default": "https://.../25.png", ... } ---
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class PokeApiSprites {
+        private String frontDefault;
+
+        public String getFrontDefault() {
+            return frontDefault;
+        }
+
+        @com.fasterxml.jackson.annotation.JsonProperty("front_default")
+        public void setFrontDefault(String frontDefault) {
+            this.frontDefault = frontDefault;
+        }
     }
 
     // --- Clases anidadas para "types": [{ "slot": 1, "type": { "name": "normal" } }] ---
