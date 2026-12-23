@@ -18,6 +18,8 @@ public class Pokemon {
 
     private Integer level;
 
+    private String moves;
+
     public Pokemon() {
     }
 
@@ -48,5 +50,13 @@ public class Pokemon {
 
     public void setLevel(Integer level) {
         this.level = level;
+    }
+
+    public String getMoves(){
+        return moves;
+    }
+
+    public void setMoves(String moves){
+        this.moves = moves;
     }
 }

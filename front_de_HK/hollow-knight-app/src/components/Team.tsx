@@ -1,22 +1,31 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import SearchPanel from './SearchPanel'
 import TipoPill from './TipoPill'
+import EditorPokemon, { type Config } from './EditorPokemon'
 import { apiFetch } from '../api/cliente'
 
 // El backend toma el entrenador del JWT, así que no hace falta mandarlo
 const RUTA_EQUIPOS = '/api/equipos'
 const MAX_POKEMON = 6
 
-type PokemonEnEquipo = { nombre: string; sprite: string | null; tipo: string | null }
+type PokemonEnEquipo = {
+  nombre: string
+  sprite: string | null
+  tipo: string | null
+  moves: string[]
+  objeto: string | null
+}
 type Equipo = { id: number; nombre: string; entrenador: string; pokemones: PokemonEnEquipo[] }
-type PokemonElegido = { nombre: string; sprite: string | null }
+type PokemonBuscado = { nombre: string; sprite: string | null }
+type PokemonElegido = PokemonBuscado & Config
+type Edicion = Config & { equipoId: number; posicion: number; nombre: string }
 
 type PokeApiRespuesta = {
   name: string
   sprites: { front_default: string | null }
 }
 
-async function buscarPokemon(nombre: string): Promise<PokemonElegido> {
+async function buscarPokemon(nombre: string): Promise<PokemonBuscado> {
   const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(nombre)}`)
   if (!res.ok) throw new Error(`No encontramos "${nombre}" en la PokeAPI`)
   const data = (await res.json()) as PokeApiRespuesta
@@ -38,6 +47,7 @@ export default function Team() {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [mensaje, setMensaje] = useState<string | null>(null)
+  const [edicion, setEdicion] = useState<Edicion | null>(null)
 
   // Se usa después de guardar un equipo (no dentro de un efecto)
   const cargarEquipos = useCallback(async () => {
@@ -90,7 +100,7 @@ export default function Team() {
         setError(`${pokemon.nombre} ya está en el equipo`)
         return
       }
-      setElegidos((prev) => [...prev, pokemon])
+      setElegidos((prev) => [...prev, { ...pokemon, moves: [], objeto: null }])
       setBusqueda('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error desconocido')
@@ -101,6 +111,28 @@ export default function Team() {
 
   const quitarPokemon = (nombre: string) => {
     setElegidos((prev) => prev.filter((p) => p.nombre !== nombre))
+  }
+
+  const configurarElegido = (nombre: string, config: Config) => {
+    setElegidos((prev) => prev.map((p) => (p.nombre === nombre ? { ...p, ...config } : p)))
+  }
+
+  const guardarCambios = async () => {
+    if (!edicion) return
+    setError(null)
+    setMensaje(null)
+    try {
+      const res = await apiFetch(`${RUTA_EQUIPOS}/${edicion.equipoId}/pokemones/${edicion.posicion}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ moves: edicion.moves.filter(Boolean), objeto: edicion.objeto }),
+      })
+      if (!res.ok) throw new Error('No se pudieron guardar los cambios')
+      setEdicion(null)
+      await cargarEquipos()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error desconocido')
+    }
   }
 
   const guardarEquipo = async () => {
@@ -123,7 +155,11 @@ export default function Team() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           nombre: nombreEquipo.trim(),
-          pokemones: elegidos.map((p) => p.nombre),
+          pokemones: elegidos.map((p) => ({
+            nombre: p.nombre,
+            moves: p.moves.filter(Boolean),
+            objeto: p.objeto,
+          })),
         }),
       })
 
@@ -198,6 +234,11 @@ export default function Team() {
               <button type="button" className="btn-link" onClick={() => quitarPokemon(p.nombre)}>
                 Quitar
               </button>
+              <EditorPokemon
+                nombre={p.nombre}
+                value={p}
+                onChange={(config) => configurarElegido(p.nombre, config)}
+              />
             </li>
           ))}
         </ul>
@@ -219,16 +260,42 @@ export default function Team() {
           <article key={eq.id} className="pokemon-card team-card">
             <h3>{eq.nombre}</h3>
             <div className="team-members">
-              {eq.pokemones.map((p) => (
+              {eq.pokemones.map((p, posicion) => (
                 <figure key={p.nombre}>
                   {p.sprite && <img src={p.sprite} alt={p.nombre} width={56} />}
                   <figcaption>
                     {p.nombre}
                     {p.tipo && <TipoPill tipo={p.tipo} />}
                   </figcaption>
+                  <small>{p.moves.join(', ') || 'Sin movimientos'}</small>
+                  <small>Objeto: {p.objeto ?? 'ninguno'}</small>
+                  <button
+                    type="button"
+                    className="btn-link"
+                    onClick={() =>
+                      setEdicion({ equipoId: eq.id, posicion, nombre: p.nombre, moves: p.moves, objeto: p.objeto })
+                    }
+                  >
+                    Editar
+                  </button>
                 </figure>
               ))}
             </div>
+            {edicion?.equipoId === eq.id && (
+              <div>
+                <EditorPokemon
+                  nombre={edicion.nombre}
+                  value={edicion}
+                  onChange={(config) => setEdicion({ ...edicion, ...config })}
+                />
+                <button type="button" className="btn-primary" onClick={guardarCambios}>
+                  Guardar cambios
+                </button>
+                <button type="button" className="btn-link" onClick={() => setEdicion(null)}>
+                  Cancelar
+                </button>
+              </div>
+            )}
             <button type="button" className="btn-secondary" onClick={() => eliminarEquipo(eq.id)}>
               Eliminar
             </button>
