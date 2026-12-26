@@ -3,6 +3,7 @@ import SearchPanel from './SearchPanel'
 import TipoPill from './TipoPill'
 import EditorPokemon, { type Config } from './EditorPokemon'
 import { apiFetch } from '../api/cliente'
+import { nombreLegible } from '../pokemon/pokemon'
 
 // El backend toma el entrenador del JWT, así que no hace falta mandarlo
 const RUTA_EQUIPOS = '/api/equipos'
@@ -267,8 +268,18 @@ export default function Team() {
                     {p.nombre}
                     {p.tipo && <TipoPill tipo={p.tipo} />}
                   </figcaption>
-                  <small>{p.moves.join(', ') || 'Sin movimientos'}</small>
-                  <small>Objeto: {p.objeto ?? 'ninguno'}</small>
+                  {p.moves.length > 0 ? (
+                    <ul className="member-moves">
+                      {p.moves.map((m) => (
+                        <li key={m}>{nombreLegible(m)}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="member-vacio">Sin movimientos</p>
+                  )}
+                  <p className="member-objeto">
+                    Objeto: <strong>{p.objeto ? nombreLegible(p.objeto) : 'ninguno'}</strong>
+                  </p>
                   <button
                     type="button"
                     className="btn-link"
@@ -282,18 +293,20 @@ export default function Team() {
               ))}
             </div>
             {edicion?.equipoId === eq.id && (
-              <div>
+              <div className="team-edicion">
                 <EditorPokemon
                   nombre={edicion.nombre}
                   value={edicion}
                   onChange={(config) => setEdicion({ ...edicion, ...config })}
                 />
-                <button type="button" className="btn-primary" onClick={guardarCambios}>
-                  Guardar cambios
-                </button>
-                <button type="button" className="btn-link" onClick={() => setEdicion(null)}>
-                  Cancelar
-                </button>
+                <div className="team-edicion-acciones">
+                  <button type="button" className="btn-primary" onClick={guardarCambios}>
+                    Guardar cambios
+                  </button>
+                  <button type="button" className="btn-link" onClick={() => setEdicion(null)}>
+                    Cancelar
+                  </button>
+                </div>
               </div>
             )}
             <button type="button" className="btn-secondary" onClick={() => eliminarEquipo(eq.id)}>

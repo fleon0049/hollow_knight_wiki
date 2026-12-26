@@ -758,8 +758,8 @@ body:has(.pokemon-dialog[open]) {
 }
 
 .team-slots {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
@@ -771,8 +771,8 @@ body:has(.pokemon-dialog[open]) {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-width: 96px;
-  padding: 10px;
+  min-width: 0;
+  padding: 14px;
   border-radius: 12px;
   background: rgba(2, 8, 23, 0.6);
   border: 1px solid rgba(148, 163, 184, 0.3);
@@ -801,14 +801,28 @@ body:has(.pokemon-dialog[open]) {
 }
 
 .team-members {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
   margin-bottom: 16px;
 }
 
 .team-members figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(2, 8, 23, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* Los botones quedan a la misma altura aunque un Pokémon tenga menos movimientos */
+.team-members figure > .btn-link {
+  margin-top: auto;
 }
 
 .team-members figcaption {
@@ -818,4 +832,114 @@ body:has(.pokemon-dialog[open]) {
   gap: 4px;
   font-size: 0.8rem;
   text-transform: capitalize;
+}
+
+.member-moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-moves li {
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.15);
+  color: #dbeafe;
+  font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.member-moves li::first-letter,
+.member-objeto strong::first-letter {
+  text-transform: uppercase;
+}
+
+.member-vacio,
+.member-objeto {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.member-objeto strong {
+  display: inline-block;
+  color: #f8fafc;
+}
+
+/* ---------- Editor de movimientos y objeto ---------- */
+.pokemon-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  /* Un <fieldset> por defecto no se achica por debajo de su contenido */
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  text-transform: none;
+}
+
+.pokemon-editor legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.pokemon-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+}
+
+.pokemon-editor .editor-objeto {
+  grid-column: 1 / -1;
+}
+
+.pokemon-editor select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  border-radius: 10px;
+  background: #0b1224;
+  color: #f8fafc;
+  /* La lista desplegable nativa también en oscuro */
+  color-scheme: dark;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.pokemon-editor select:focus-visible {
+  border-color: #60a5fa;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3);
+}
+
+.team-edicion {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  border-radius: 12px;
+  background: rgba(2, 8, 23, 0.6);
+}
+
+.team-edicion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
 }

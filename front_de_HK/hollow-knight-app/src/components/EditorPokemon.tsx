@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { nombreLegible } from "../pokemon/pokemon";
 
 export type Config = { moves: string[]; objeto: string | null };
 
@@ -29,24 +30,30 @@ export default function EditorPokemon({ nombre, value, onChange }: Props) {
   };
 
   return (
-    <fieldset>
-      <legend>{nombre}</legend>
+    <fieldset className="pokemon-editor">
+      <legend>Movimientos y objeto de {nombreLegible(nombre)}</legend>
       {[0, 1, 2, 3].map((i) => (
-        <select key={i} value={value.moves[i] ?? ""} onChange={(e) => elegirMove(i, e.target.value)}>
-          <option value="">Movimiento {i + 1}</option>
-          {moves.map((m) => (
-            <option key={m} value={m} disabled={value.moves.includes(m) && value.moves[i] !== m}>
-              {m}
-            </option>
+        <label key={i}>
+          Movimiento {i + 1}
+          <select value={value.moves[i] ?? ""} onChange={(e) => elegirMove(i, e.target.value)}>
+            <option value="">Sin movimiento</option>
+            {moves.map((m) => (
+              <option key={m} value={m} disabled={value.moves.includes(m) && value.moves[i] !== m}>
+                {nombreLegible(m)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+      <label className="editor-objeto">
+        Objeto
+        <select value={value.objeto ?? ""} onChange={(e) => onChange({ ...value, objeto: e.target.value || null })}>
+          <option value="">Sin objeto</option>
+          {objetos.map((o) => (
+            <option key={o} value={o}>{nombreLegible(o)}</option>
           ))}
         </select>
-      ))}
-      <select value={value.objeto ?? ""} onChange={(e) => onChange({ ...value, objeto: e.target.value || null })}>
-        <option value="">Sin objeto</option>
-        {objetos.map((o) => (
-          <option key={o} value={o}>{o}</option>
-        ))}
-      </select>
+      </label>
     </fieldset>
   );
 }

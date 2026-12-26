@@ -46,3 +46,8 @@ export function etiquetaStat(nombre: string): string {
 export function numeroPokedex(id: number): string {
   return `#${String(id).padStart(4, '0')}`
 }
+
+/** "alluring-voice" → "alluring voice"; la mayúscula inicial la pone el CSS */
+export function nombreLegible(nombre: string): string {
+  return nombre.replaceAll('-', ' ')
+}
