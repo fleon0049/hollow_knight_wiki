@@ -516,7 +516,12 @@ body:has(.pokemon-dialog[open]) {
   background: var(--tipo-fondo);
 }
 
-.type-chip:hover {
+.type-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.type-chip:hover:not(:disabled) {
   border-color: var(--tipo-fondo);
 }
 

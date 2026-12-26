@@ -13,6 +13,10 @@
    tokens y tiene que tener al menos 32 caracteres. Para generar una:
    `openssl rand -hex 32`. Sin ella el backend no arranca.
 
+   El `--build` hace falta cada vez que cambia el código del backend (por ejemplo, después de
+   un `git pull`). Sin él, Docker sigue usando la imagen anterior y el front puede recibir
+   errores como "El cuerpo del request no es un JSON válido".
+
    Postgres queda en `localhost:5432` y la API en `http://localhost:8080`.
 
 2. **Frontend (Vite)**, desde `front_de_HK\hollow-knight-app`:
@@ -42,8 +46,12 @@ Todos requieren JWT. El entrenador sale del token, así que cada uno solo ve y b
 | Método | Ruta                 | Body                                          |
 |--------|----------------------|-----------------------------------------------|
 | GET    | `/api/equipos`       | –                                             |
-| POST   | `/api/equipos`       | `{ "nombre": "Kanto", "pokemones": ["pikachu", "charizard"] }` (1 a 6, sin repetir) |
+| POST   | `/api/equipos`       | `{ "nombre": "Kanto", "pokemones": [{ "nombre": "pikachu", "moves": ["thunderbolt"], "objeto": "leftovers" }] }` (1 a 6, sin repetir) |
+| PUT    | `/api/equipos/{id}/pokemones/{posicion}` | `{ "moves": ["thunderbolt", "surf"], "objeto": null }` (la posición empieza en 0) |
 | DELETE | `/api/equipos/{id}`  | –                                             |
+
+`moves` acepta hasta 4 movimientos sin repetir y `objeto` puede ser `null`; los dos usan los nombres
+de la PokeAPI.
 
 Al crear un equipo, el backend valida cada Pokémon contra la PokeAPI y guarda su sprite y su
 tipo principal.

@@ -8,6 +8,8 @@ import { infoTipo, ordenarTipos } from '../pokemon/tipos'
 
 // Cuántas tarjetas se agregan cada vez: son más de mil Pokémon y no conviene dibujarlos todos juntos
 const PAGINA = 60
+// Ningún Pokémon tiene más de dos tipos
+const MAX_TIPOS = 2
 
 /** "#25", "0025" o "Mr Mime" → "25", "25", "mr-mime" (los nombres de la PokeAPI usan guiones). */
 function normalizarBusqueda(texto: string): string {
@@ -17,7 +19,7 @@ function normalizarBusqueda(texto: string): string {
 
 export default function Pokedex() {
   const [query, setQuery] = useState('')
-  const [tipo, setTipo] = useState<string | null>(null)
+  const [tipos, setTipos] = useState<string[]>([])
   const [limite, setLimite] = useState(PAGINA)
   const [seleccionado, setSeleccionado] = useState<PokemonResumen | null>(null)
   const [pokemons, setPokemons] = useState<PokemonResumen[]>([])
@@ -61,11 +63,12 @@ export default function Pokedex() {
     const value = normalizarBusqueda(query)
 
     return pokemons.filter((pokemon) => {
-      if (tipo && !pokemon.types.includes(tipo)) return false
+      // Con dos tipos elegidos, el Pokémon tiene que tener los dos
+      if (!tipos.every((tipo) => pokemon.types.includes(tipo))) return false
       if (!value) return true
       return pokemon.name.includes(value) || String(pokemon.id).includes(value)
     })
-  }, [pokemons, query, tipo])
+  }, [pokemons, query, tipos])
 
   // Al cambiar el filtro se vuelve a la primera página (se hace acá y no en un efecto)
   const cambiarBusqueda = (valor: string) => {
@@ -73,8 +76,16 @@ export default function Pokedex() {
     setLimite(PAGINA)
   }
 
-  const cambiarTipo = (nuevo: string | null) => {
-    setTipo((actual) => (actual === nuevo ? null : nuevo))
+  const alternarTipo = (nombre: string) => {
+    setTipos((actuales) => {
+      if (actuales.includes(nombre)) return actuales.filter((tipo) => tipo !== nombre)
+      return actuales.length < MAX_TIPOS ? [...actuales, nombre] : actuales
+    })
+    setLimite(PAGINA)
+  }
+
+  const limpiarTipos = () => {
+    setTipos([])
     setLimite(PAGINA)
   }
 
@@ -92,17 +103,18 @@ export default function Pokedex() {
         ariaLabel="Buscar Pokémon"
       >
         {tiposDisponibles.length > 0 && (
-          <div className="type-filter" role="group" aria-label="Filtrar por tipo">
+          <div className="type-filter" role="group" aria-label={`Filtrar por tipo (hasta ${MAX_TIPOS})`}>
             <button
               type="button"
               className="type-chip"
-              aria-pressed={tipo === null}
-              onClick={() => cambiarTipo(null)}
+              aria-pressed={tipos.length === 0}
+              onClick={limpiarTipos}
             >
               Todos
             </button>
             {tiposDisponibles.map((nombre) => {
               const { etiqueta, fondo, texto } = infoTipo(nombre)
+              const elegido = tipos.includes(nombre)
               const colores = { '--tipo-fondo': fondo, '--tipo-texto': texto } as CSSProperties
               return (
                 <button
@@ -110,8 +122,9 @@ export default function Pokedex() {
                   type="button"
                   className="type-chip"
                   style={colores}
-                  aria-pressed={tipo === nombre}
-                  onClick={() => cambiarTipo(nombre)}
+                  aria-pressed={elegido}
+                  disabled={!elegido && tipos.length >= MAX_TIPOS}
+                  onClick={() => alternarTipo(nombre)}
                 >
                   {etiqueta}
                 </button>
